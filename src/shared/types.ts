@@ -33,6 +33,7 @@ export interface ExtensionSettings {
   clearAfterCopy: boolean;
   blockInteractions: boolean;
   theme: 'light' | 'dark' | 'auto';
+  toggleHotkey: string;
 }
 
 export interface ExtensionState {
@@ -66,4 +67,5 @@ export const DEFAULT_SETTINGS: ExtensionSettings = {
   clearAfterCopy: false,
   blockInteractions: false,
   theme: 'auto',
+  toggleHotkey: 'Alt+Shift+E',
 };
