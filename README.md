@@ -73,7 +73,7 @@ If you're comfortable building from source, you can use AgentEcho completely fre
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/yourusername/agentecho.git
+   git clone https://github.com/Areshkew/agentecho.git
    cd agentecho
    ```
 
