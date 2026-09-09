@@ -147,15 +147,19 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
 });
 
 async function cycleActivationState() {
-  if (!overlay) {
-    await initializeOverlay();
-    await sendMessage({ type: 'SET_STATE', state: { isActive: true, isPaused: false } });
-  } else if (!overlay.isPaused) {
-    overlay.togglePause();
-    await sendMessage({ type: 'SET_STATE', state: { isPaused: true } });
-  } else {
-    deactivateOverlay();
-    await sendMessage({ type: 'SET_STATE', state: { isActive: false, isPaused: false } });
+  try {
+    if (!overlay) {
+      await initializeOverlay();
+      await sendMessage({ type: 'SET_STATE', state: { isActive: true, isPaused: false } });
+    } else if (!overlay.isPaused) {
+      overlay.togglePause();
+      await sendMessage({ type: 'SET_STATE', state: { isPaused: true } });
+    } else {
+      deactivateOverlay();
+      await sendMessage({ type: 'SET_STATE', state: { isActive: false, isPaused: false } });
+    }
+  } catch (e) {
+    console.error('AgentEcho: hotkey toggle failed', e);
   }
 }
 
