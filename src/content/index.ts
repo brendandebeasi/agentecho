@@ -1,10 +1,23 @@
 import { Overlay } from './overlay/Overlay';
 import { FeedbackManager } from './feedback/FeedbackManager';
-import { getSettings, getFeedback } from '../shared/storage';
+import { getSettings, getFeedback, SETTINGS_KEY } from '../shared/storage';
+import { sendMessage } from '../shared/messaging';
+import { eventMatchesHotkey } from '../shared/hotkey';
 
 let overlay: Overlay | null = null;
 let feedbackManager: FeedbackManager | null = null;
 let currentUrl: string = window.location.href;
+let toggleHotkey = 'Alt+Shift+E';
+
+getSettings().then((settings) => {
+  toggleHotkey = settings.toggleHotkey;
+});
+
+chrome.storage.onChanged.addListener((changes, areaName) => {
+  if (areaName !== 'local' || !changes[SETTINGS_KEY]) return;
+  const newHotkey = changes[SETTINGS_KEY].newValue?.toggleHotkey;
+  if (newHotkey) toggleHotkey = newHotkey;
+});
 
 async function initializeOverlay() {
   if (overlay) return;
@@ -133,7 +146,30 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   return false;
 });
 
+async function cycleActivationState() {
+  try {
+    if (!overlay) {
+      await initializeOverlay();
+      await sendMessage({ type: 'SET_STATE', state: { isActive: true, isPaused: false } });
+    } else if (!overlay.isPaused) {
+      overlay.togglePause();
+      await sendMessage({ type: 'SET_STATE', state: { isPaused: true } });
+    } else {
+      deactivateOverlay();
+      await sendMessage({ type: 'SET_STATE', state: { isActive: false, isPaused: false } });
+    }
+  } catch (e) {
+    console.error('AgentEcho: hotkey toggle failed', e);
+  }
+}
+
 document.addEventListener('keydown', (e) => {
+  if (eventMatchesHotkey(e, toggleHotkey)) {
+    e.preventDefault();
+    cycleActivationState();
+    return;
+  }
+
   if (!overlay?.isActive) return;
 
   if (e.key === 'Escape') {

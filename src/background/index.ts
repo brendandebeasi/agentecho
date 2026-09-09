@@ -19,6 +19,16 @@ function getTabState(tabId: number): TabState {
   return tabStates.get(tabId)!;
 }
 
+function updateBadge(tabId: number) {
+  const state = getTabState(tabId);
+  if (!state.isActive) {
+    chrome.action.setBadgeText({ tabId, text: '' });
+    return;
+  }
+  chrome.action.setBadgeText({ tabId, text: '●' });
+  chrome.action.setBadgeBackgroundColor({ tabId, color: state.isPaused ? '#f59e0b' : '#22c55e' });
+}
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   // Use tabId from message payload (for popup) or from sender.tab (for content scripts)
   const tabId = message.tabId ?? sender.tab?.id;
@@ -31,6 +41,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       }
       const state = getTabState(tabId);
       state.isActive = !state.isActive;
+      updateBadge(tabId);
       sendResponse({ isActive: state.isActive });
       break;
 
@@ -49,6 +60,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       }
       const currentState = getTabState(tabId);
       Object.assign(currentState, message.state);
+      updateBadge(tabId);
       sendResponse(getTabState(tabId));
       break;
 
